@@ -7,8 +7,6 @@ export type TradePosition = {
   position_side: PositionDirection;
   quantity: number;
   entry_price: number;
-  mark_price: number | null;
-  unrealized_pnl: number | null;
   captured_at: number;
 };
 

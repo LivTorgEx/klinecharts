@@ -145,7 +145,6 @@ export function KLineChartTradingPositions({
         entry_price: position.entry_price,
         reference_price: position.reference_price ?? position.entry_price,
         entry_timestamp: position.captured_at || fallbackTimestamp,
-        unrealized_pnl: position.unrealized_pnl,
         position_id: position.position_id,
         symbol_key: position.symbol_key,
         pending_stop_loss_price: position.has_active_stop_loss

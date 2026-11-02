@@ -29,7 +29,6 @@ export type TradePositionOverlayData = {
   entry_price: number;
   reference_price: number;
   entry_timestamp: number;
-  unrealized_pnl: number | null;
   position_id: string;
   symbol_key: string;
   can_set_stop_loss: boolean;
@@ -265,12 +264,24 @@ registerOverlay<TradePositionOverlayData>({
     return true;
   },
 
-  createPointFigures: ({ coordinates, bounding, overlay, yAxis }) => {
+  createPointFigures: ({ coordinates, bounding, overlay, yAxis, chart }) => {
     if (!coordinates.length) return [];
 
     const position = overlay.extendData;
     const isShort = position.position_side === "short";
-    const pnl = position.unrealized_pnl;
+    const candles = chart.getDataList();
+    const chartPrice = candles[candles.length - 1]?.close;
+    const pnl =
+      chartPrice != null &&
+      Number.isFinite(chartPrice) &&
+      chartPrice > 0 &&
+      Number.isFinite(position.entry_price) &&
+      position.entry_price > 0 &&
+      Number.isFinite(position.quantity)
+        ? (isShort
+            ? position.entry_price - chartPrice
+            : chartPrice - position.entry_price) * Math.abs(position.quantity)
+        : null;
     const color =
       pnl == null
         ? isShort

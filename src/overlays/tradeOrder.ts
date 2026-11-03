@@ -229,7 +229,13 @@ registerOverlay<TradeOrderOverlayData>({
             zLevel: order.preview ? 53 : 41,
             ignoreEvent:
               order.amendable && !order.amending ? false : ORDER_MOVE_EVENTS,
-            styles: { color: order.amending ? "#64748b" : color, size: 2 },
+            styles: {
+              color: order.amending ? "#64748b" : color,
+              size: 2,
+              ...(order.preview
+                ? { style: "dashed", dashedValue: [4, 3] }
+                : {}),
+            },
             attrs: {
               coordinates: [
                 { x: lineStartX, y: markerY },
@@ -253,6 +259,7 @@ registerOverlay<TradeOrderOverlayData>({
           x: bounding.width * 0.2,
           y: markerY,
           text: [
+            ...(order.preview ? ["SIM"] : []),
             quantity,
             orderType,
             formatBigNumber(order.display_price, ""),

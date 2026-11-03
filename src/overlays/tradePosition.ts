@@ -40,6 +40,8 @@ export type TradePositionOverlayData = {
   show_protection_actions?: boolean;
   dragging_protection?: boolean;
   has_dragged_protection?: boolean;
+  preview?: boolean;
+  preview_amount?: number;
 };
 
 export function getProtectionPreviewOverlayId(positionId: string) {
@@ -272,6 +274,7 @@ registerOverlay<TradePositionOverlayData>({
     const candles = chart.getDataList();
     const chartPrice = candles[candles.length - 1]?.close;
     const pnl =
+      !position.preview &&
       chartPrice != null &&
       Number.isFinite(chartPrice) &&
       chartPrice > 0 &&
@@ -282,18 +285,26 @@ registerOverlay<TradePositionOverlayData>({
             ? position.entry_price - chartPrice
             : chartPrice - position.entry_price) * Math.abs(position.quantity)
         : null;
-    const color =
-      pnl == null
+    const color = position.preview
+      ? "#0e7490"
+      : pnl == null
         ? isShort
           ? "#7f1d1d"
           : "#14532d"
         : pnl >= 0
           ? "#14532d"
           : "#7f1d1d";
-    const parts = [
-      position.position_side.toUpperCase(),
-      formatBigNumber(position.quantity, ""),
-    ];
+    const parts = position.preview
+      ? [
+          "SIM",
+          position.position_side.toUpperCase(),
+          `${formatBigNumber(position.quantity, "")} qty`,
+          `notional ${formatBigNumber(position.preview_amount ?? position.quantity * position.entry_price, "")}`,
+        ]
+      : [
+          position.position_side.toUpperCase(),
+          formatBigNumber(position.quantity, ""),
+        ];
     if (pnl !== null) parts.push(formatBigNumber(pnl, ""));
     const entryY =
       yAxis?.convertToPixel(position.entry_price) ?? coordinates[0].y;

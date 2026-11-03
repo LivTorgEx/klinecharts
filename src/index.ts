@@ -7,6 +7,7 @@ export * from "./KLineChartPosition";
 export * from "./position/KLineChartProgressPositions";
 export * from "./position/KLineChartTradingPositions";
 export * from "./position/KLineChartTradingOrders";
+export * from "./position/KLineChartTradingPreview";
 export * from "./position/KLineChartFinishedPositions";
 export * from "./position/KLineChartWorkerPositionsContent";
 export * from "./components/KLineChartAlerts";

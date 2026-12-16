@@ -1,9 +1,11 @@
 import type { ChartSettings } from "../types/client/chart";
-import { TIMEFRAMES } from "../constants/app";
+import { TF_15M, TF_1H, TF_1M, TF_30M, TF_4H, TF_5M } from "../constants/app";
+import { normalizeTimeframes } from "./timeframe";
 
 const DEFAULT_VALUES: ChartSettings = {
   schemaVersion: 1,
-  timeframe: 60,
+  timeframe: TF_1M,
+  favoriteTimeframes: [TF_1M, TF_5M, TF_15M, TF_30M, TF_1H, TF_4H],
   indicators: [],
   orderBook: {
     show: true,
@@ -23,13 +25,17 @@ function normalizeChartSettings(
 ): ChartSettings {
   const timeframe =
     typeof settings.timeframe === "number" &&
-    TIMEFRAMES.some(({ value }) => value === settings.timeframe)
+    Number.isInteger(settings.timeframe) &&
+    settings.timeframe > 0
       ? settings.timeframe
       : DEFAULT_VALUES.timeframe;
 
   return {
     schemaVersion: 1,
     timeframe,
+    favoriteTimeframes: Array.isArray(settings.favoriteTimeframes)
+      ? normalizeTimeframes(settings.favoriteTimeframes)
+      : DEFAULT_VALUES.favoriteTimeframes,
     indicators: Array.isArray(settings.indicators)
       ? settings.indicators.filter(
           (item) =>

@@ -2,9 +2,17 @@ import { PropsWithChildren } from "react";
 import { useSymbol } from "./hooks/api/symbolHooks";
 import { KLineChart } from "./KLineChart";
 
-type Props = PropsWithChildren<{ symbolId: number }>;
+type Props = PropsWithChildren<{
+  symbolId: number;
+  /** Timeframes (seconds) the API provider supports for the symbol. */
+  supportedTimeframes: readonly number[];
+}>;
 
-export function KLineChartSymbol({ symbolId, children }: Props) {
+export function KLineChartSymbol({
+  symbolId,
+  supportedTimeframes,
+  children,
+}: Props) {
   const token = useSymbol(symbolId);
 
   if (symbolId !== undefined && token === undefined) {
@@ -12,7 +20,12 @@ export function KLineChartSymbol({ symbolId, children }: Props) {
   }
 
   return (
-    <KLineChart token={token} chartSettingName="Symbol" height={600}>
+    <KLineChart
+      token={token}
+      chartSettingName="Symbol"
+      supportedTimeframes={supportedTimeframes}
+      height={600}
+    >
       {children}
     </KLineChart>
   );

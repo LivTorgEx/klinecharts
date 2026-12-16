@@ -3,6 +3,8 @@ import { IndicatorCreate, PaneOptions } from "klinecharts";
 export type ChartSettings = {
   schemaVersion: 1;
   timeframe: number;
+  /** Timeframes (seconds) shown inline in the chart header when the provider supports them. */
+  favoriteTimeframes: number[];
   indicators: ChartSettingsIndicator[];
   klinechart: ChartSettingsKLine;
   orderBook: ChartSettingsOrderBook;

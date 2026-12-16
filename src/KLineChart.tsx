@@ -1,14 +1,26 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PropsWithChildren,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { init, dispose, Chart, Crosshair, Nullable } from "klinecharts";
+import {
+  init,
+  dispose,
+  Chart,
+  Crosshair,
+  Nullable,
+  type Period,
+} from "klinecharts";
 
 import { loadChartSettings, partialUpdateChartSettings } from "./utils/chart";
+import {
+  resolveEffectiveTimeframe,
+  resolveTimeframeSpan,
+} from "./utils/timeframe";
 import { createTooltipDataSource, getIndicatorStyles } from "./constants/style";
 import { ChartContext } from "./context/chart";
 import { ChartSettingsContext } from "./context/chartSettings";
@@ -31,6 +43,8 @@ type Token = {
 type Props = {
   token?: Token;
   chartSettingName: string;
+  /** Timeframes (seconds) the API provider supports for the token; empty while loading. */
+  supportedTimeframes: readonly number[];
   height?: number;
   enableRealTime?: boolean;
   chartInfo?: ReactNode;
@@ -40,18 +54,14 @@ type Props = {
   syncedTimestamp?: SyncedCursor | null;
 };
 
-function convertTimeframeToPeriod(timeframeSeconds: number) {
-  if (timeframeSeconds < 3600) {
-    return { type: "minute" as const, span: timeframeSeconds / 60 };
-  }
-  if (timeframeSeconds < 86400) {
-    return { type: "hour" as const, span: timeframeSeconds / 3600 };
-  }
-  return { type: "day" as const, span: timeframeSeconds / 86400 };
+function convertTimeframeToPeriod(timeframeSeconds: number): Period {
+  const { unit, span } = resolveTimeframeSpan(timeframeSeconds);
+  return { type: unit.periodType, span };
 }
 
 export function KLineChart({
   chartSettingName,
+  supportedTimeframes,
   token,
   children,
   timeEndLoader,
@@ -78,7 +88,16 @@ export function KLineChart({
   const [settings, setSettings] = useState(() =>
     loadChartSettings(chartSettingName)
   );
-  const { timeframe } = settings;
+  // An unsupported stored timeframe falls back without being persisted.
+  const timeframe = resolveEffectiveTimeframe(
+    settings.timeframe,
+    supportedTimeframes
+  );
+  const effectiveSettings = useMemo(
+    () =>
+      timeframe === settings.timeframe ? settings : { ...settings, timeframe },
+    [settings, timeframe]
+  );
   const tokenSymbolKey = token?.symbol_key;
   const tokenMarketDataSymbolKey =
     token?.market_data_symbol_key ?? tokenSymbolKey;
@@ -262,9 +281,7 @@ export function KLineChart({
         {
           ...params.indicator,
           id: params.id,
-          ...(params.paneOptions?.id
-            ? { paneId: params.paneOptions.id }
-            : {}),
+          ...(params.paneOptions?.id ? { paneId: params.paneOptions.id } : {}),
           createTooltipDataSource,
         },
         params.isStack
@@ -396,7 +413,7 @@ export function KLineChart({
         marketDataSymbolKey={tokenMarketDataSymbolKey}
         enabled={enableRealTime}
       >
-        <ChartSettingsContext.Provider value={settings}>
+        <ChartSettingsContext.Provider value={effectiveSettings}>
           <SymbolKeyContext.Provider value={token?.symbol_key ?? ""}>
             <ChartContext.Provider value={chartStore}>
               <PositionInfoModalsContainer />
@@ -406,6 +423,7 @@ export function KLineChart({
                     chart={chartStore}
                     chartSettingName={chartSettingName}
                     timeframe={timeframe}
+                    supportedTimeframes={supportedTimeframes}
                     tokenSymbolKey={token?.symbol_key}
                     tokenMarketDataSymbolKey={tokenMarketDataSymbolKey}
                     enableRealTime={enableRealTime}

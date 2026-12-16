@@ -5,10 +5,16 @@ import { KLineChartBacktestPositions } from "./position/KLineChartBacktestPositi
 
 type Props = {
   backtestRun: BacktestRunWithPositionsSchema;
+  /** Timeframes (seconds) the API provider supports for the backtest symbol. */
+  supportedTimeframes: readonly number[];
   timeEndLoader?: number;
 };
 
-export function KLineChartBacktest({ backtestRun, timeEndLoader }: Props) {
+export function KLineChartBacktest({
+  backtestRun,
+  supportedTimeframes,
+  timeEndLoader,
+}: Props) {
   const token = useSymbolKeyFromAll(backtestRun.symbol_key);
 
   if (!token) {
@@ -19,6 +25,7 @@ export function KLineChartBacktest({ backtestRun, timeEndLoader }: Props) {
     <KLineChart
       token={token}
       chartSettingName="backtest"
+      supportedTimeframes={supportedTimeframes}
       timeEndLoader={timeEndLoader}
       enableRealTime={false}
       height={600}

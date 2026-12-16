@@ -12,6 +12,7 @@ type Props = {
   chart: Chart | null;
   chartSettingName: string;
   timeframe: number;
+  supportedTimeframes: readonly number[];
   tokenSymbolKey?: string;
   tokenMarketDataSymbolKey?: string;
   enableRealTime: boolean;
@@ -26,6 +27,7 @@ export function KLineChartHeaderControls({
   chart,
   chartSettingName,
   timeframe,
+  supportedTimeframes,
   tokenSymbolKey,
   tokenMarketDataSymbolKey,
   enableRealTime,
@@ -37,7 +39,10 @@ export function KLineChartHeaderControls({
 }: Props) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1 border-b border-gray-800 bg-black px-2 py-1.5">
-      <TradingKLineChartControls name={chartSettingName} />
+      <TradingKLineChartControls
+        name={chartSettingName}
+        supportedTimeframes={supportedTimeframes}
+      />
       <IndicatorSelector name={chartSettingName} chart={chart} />
       <IndicatorEditDialog
         key={editIndicatorId ?? "closed"}

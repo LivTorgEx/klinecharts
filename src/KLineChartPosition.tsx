@@ -1,27 +1,19 @@
 import { useSymbol } from "./hooks/api/symbolHooks";
-import { useChartSettings } from "./context/chartSettings";
 import { KLineChart } from "./KLineChart";
-import { KLineChartFinishedPositions } from "./position/KLineChartFinishedPositions";
-import { KLineChartProgressPositions } from "./position/KLineChartProgressPositions";
+import { KLineChartBotPositionsContent } from "./position/KLineChartBotPositionsContent";
 
-type Props = { botId: number; tokenId: number };
-
-type ContentProps = {
+type Props = {
   botId: number;
+  tokenId: number;
+  /** Timeframes (seconds) the API provider supports for the token. */
+  supportedTimeframes: readonly number[];
 };
 
-function KLineChartBotContent({ botId }: ContentProps) {
-  const { position } = useChartSettings();
-
-  return (
-    <>
-      {position.showFinished && <KLineChartFinishedPositions botId={botId} />}
-      <KLineChartProgressPositions botId={botId} />
-    </>
-  );
-}
-
-export function KLineChartPositionView({ botId, tokenId }: Props) {
+export function KLineChartPositionView({
+  botId,
+  tokenId,
+  supportedTimeframes,
+}: Props) {
   const token = useSymbol(tokenId);
 
   if (token === undefined) {
@@ -31,8 +23,12 @@ export function KLineChartPositionView({ botId, tokenId }: Props) {
   }
 
   return (
-    <KLineChart token={token} chartSettingName="Position">
-      {token && <KLineChartBotContent botId={botId} />}
+    <KLineChart
+      token={token}
+      chartSettingName="Position"
+      supportedTimeframes={supportedTimeframes}
+    >
+      {token && <KLineChartBotPositionsContent botId={botId} />}
     </KLineChart>
   );
 }

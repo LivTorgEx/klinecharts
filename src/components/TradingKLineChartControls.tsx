@@ -1,33 +1,63 @@
-import { GroupButton } from "@livtorgex/ui-kit";
+import { useMemo } from "react";
+import { TimeframePicker } from "@livtorgex/ui-kit";
 
 import { useChartSettings } from "../context/chartSettings";
-import { TIMEFRAMES } from "../constants/app";
+import type { ChartSettings } from "../types/client/chart";
 import { partialUpdateChartSettings } from "../utils/chart";
+import {
+  mergeFavoriteTimeframes,
+  normalizeTimeframes,
+  timeframePickerOptions,
+} from "../utils/timeframe";
 
-type Props = { name: string };
+type Props = {
+  name: string;
+  /** Timeframes (seconds) the API provider supports for the chart's symbol. */
+  supportedTimeframes: readonly number[];
+};
 
-export function TradingKLineChartControls({ name }: Props) {
+export function TradingKLineChartControls({
+  name,
+  supportedTimeframes,
+}: Props) {
   const settings = useChartSettings();
+  const supported = useMemo(
+    () => normalizeTimeframes(supportedTimeframes),
+    [supportedTimeframes]
+  );
+  const options = useMemo(() => timeframePickerOptions(supported), [supported]);
 
-  function updateTimeframe(timeframe: number) {
-    partialUpdateChartSettings(name, { timeframe });
+  function updateSettings(
+    update: Partial<Pick<ChartSettings, "timeframe" | "favoriteTimeframes">>
+  ) {
+    partialUpdateChartSettings(name, update);
     window.dispatchEvent(
       new CustomEvent("klinechart:settings-updated", { detail: { name } })
     );
   }
 
+  if (options.length === 0) {
+    return null;
+  }
+
   return (
-    <GroupButton
+    <TimeframePicker
       ariaLabel="Chart timeframe"
+      options={options}
       value={String(settings.timeframe)}
-      onChange={(value: string) => updateTimeframe(Number(value))}
-      options={TIMEFRAMES.map(({ label, value }) => ({
-        value: String(value),
-        label,
-      }))}
-      size="sm"
-      appearance="tabs"
-      controlClassName="border-b border-gray-800 [&_button]:rounded-none [&_button]:px-2 [&_button]:py-1"
+      onChange={(value) => updateSettings({ timeframe: Number(value) })}
+      favorites={settings.favoriteTimeframes
+        .filter((value) => supported.includes(value))
+        .map(String)}
+      onFavoritesChange={(values) =>
+        updateSettings({
+          favoriteTimeframes: mergeFavoriteTimeframes(
+            settings.favoriteTimeframes,
+            supported,
+            values.map(Number)
+          ),
+        })
+      }
     />
   );
 }

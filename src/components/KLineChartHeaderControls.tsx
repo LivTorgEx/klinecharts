@@ -38,7 +38,7 @@ export function KLineChartHeaderControls({
   onEditIndicatorComplete,
 }: Props) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1 border-b border-gray-800 bg-black px-2 py-1.5">
+    <div className="flex min-w-0 flex-wrap items-center gap-1 border-b border-gray-800 px-2 py-1.5">
       <TradingKLineChartControls
         name={chartSettingName}
         supportedTimeframes={supportedTimeframes}

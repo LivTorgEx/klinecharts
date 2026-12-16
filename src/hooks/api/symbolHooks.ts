@@ -4,16 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import type { SymbolType } from "../../types/client/symbol";
 import { useKLineChartDataAdapter } from "../../context/dataAdapterContext";
 
-export function useSymbols(can_trade = true, provider_code?: string) {
+export function useSymbols(provider_code?: string) {
   const adapter = useKLineChartDataAdapter();
 
   return useQuery({
-    queryKey: ["Symbols", can_trade, provider_code],
-    queryFn: () =>
-      adapter.loadSymbols({
-        can_trade: can_trade ? true : undefined,
-        provider_code,
-      }),
+    queryKey: ["Symbols", provider_code],
+    queryFn: () => adapter.loadSymbols({ provider_code }),
   });
 }
 

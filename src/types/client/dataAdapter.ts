@@ -7,7 +7,6 @@ import type {
 } from "./klinechart";
 
 export type KLineChartLoadSymbolsParams = {
-  can_trade?: boolean;
   provider_code?: string;
 };
 
